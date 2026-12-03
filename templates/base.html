@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Тренажер VHDL{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="logo">VHDL</span> Тренажер</a>
+  <nav>
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">Обзор</a>
+    <a href="{{ url_for('templates_list') }}" class="{{ 'active' if ep in ('templates_list', 'template_detail') }}">БД шаблонов</a>
+    <a href="{{ url_for('generate') }}" class="{{ 'active' if ep in ('generate', 'test_view') }}">Генератор и тест</a>
+    <a href="{{ url_for('variants_list') }}" class="{{ 'active' if ep in ('variants_list', 'variant_detail') }}">БД вариантов</a>
+  </nav>
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">По материалам книги «Язык описания аппаратуры VHDL» · шаблоны, генератор и база вариантов заданий</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

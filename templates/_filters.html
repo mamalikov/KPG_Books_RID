@@ -1,0 +1,47 @@
+{# Общая форма фильтра для списков шаблонов и вариантов (GET). #}
+<form class="filters card" method="get">
+  <label>Глава
+    <select name="chapters">
+      <option value="">все</option>
+      {% for ch, title in CHAPTERS.items() %}
+        <option value="{{ ch }}" {{ 'selected' if ch in f.chapters }}>{{ ch }}. {{ title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Тема
+    <select name="topics">
+      <option value="">все</option>
+      {% for ch, names in topics.items() %}
+        <optgroup label="Глава {{ ch }}">
+          {% for name in names %}
+            <option value="{{ name }}" {{ 'selected' if name in f.topics }}>{{ name }}</option>
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Тип
+    <select name="qtypes">
+      <option value="">все</option>
+      {% for k, title in QTYPES.items() %}
+        <option value="{{ k }}" {{ 'selected' if k in f.qtypes }}>{{ title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Источник
+    <select name="sources">
+      <option value="">все</option>
+      {% for k, title in SOURCES.items() %}
+        <option value="{{ k }}" {{ 'selected' if k in f.sources }}>{{ title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% for i in f.ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}
+  <label class="grow">Поиск
+    <input type="search" name="q" value="{{ q }}" placeholder="слово из названия или текста">
+  </label>
+  <div class="filter-actions">
+    <button class="btn primary" type="submit">Применить</button>
+    <a class="btn" href="{{ request.path }}">Сбросить</a>
+  </div>
+</form>

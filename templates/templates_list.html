@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}БД шаблонов – Тренажер VHDL{% endblock %}
+{% block content %}
+<h1>База данных шаблонов заданий</h1>
+{% include "_filters.html" %}
+
+<div class="toolbar">
+  <span>Найдено шаблонов: <b>{{ items | length }}</b>,
+    возможных вариантов: <b>{{ '{:,}'.format(space).replace(',', ' ') }}</b></span>
+  {% if items %}
+    <form method="post" action="{{ url_for('generate') }}" class="inline">
+      {% for t in items %}<input type="hidden" name="ids" value="{{ t.id }}">{% endfor %}
+      <input type="hidden" name="count" value="20"><input type="hidden" name="mode" value="live">
+      <button class="btn primary small">Тест из 20 вопросов по найденным шаблонам</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="table-wrap">
+<table class="tbl templates">
+  <thead><tr><th>ID</th><th>Гл.</th><th>Тема</th><th>Название</th><th>Тип</th><th>Источник</th><th>Сл.</th><th>Вариантов</th><th></th></tr></thead>
+  <tbody>
+  {% for t in items %}
+    {% set sz = n_variants(t) %}
+    <tr>
+      <td class="mono small"><a href="{{ url_for('template_detail', tid=t.id) }}">{{ t.id }}</a></td>
+      <td>{{ t.chapter }}</td>
+      <td class="small">{{ t.topic }}</td>
+      <td><a href="{{ url_for('template_detail', tid=t.id) }}">{{ t.title }}</a>
+        <div class="muted small">{{ t.text | truncate(140) }}</div></td>
+      <td><span class="badge qt qt-{{ t.qtype }}">{{ QTYPES[t.qtype] }}</span></td>
+      <td class="small">{{ SOURCES[t.source] }}</td>
+      <td class="nowrap">{{ '★' * t.difficulty }}</td>
+      <td class="num-cell">{{ '' if sz[1] else '≈' }}{{ '{:,}'.format(sz[0]).replace(',', ' ') }}</td>
+      <td class="nowrap"><a class="btn small" href="{{ url_for('quick', ids=t.id, count=5) }}">Тест</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">Ничего не найдено.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

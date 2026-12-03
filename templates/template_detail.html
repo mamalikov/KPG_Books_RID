@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "macros.html" as mc with context %}
+{% block title %}{{ t.title }} – шаблон{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('templates_list') }}">БД шаблонов</a> /
+  <a href="{{ url_for('templates_list', chapters=t.chapter) }}">Глава {{ t.chapter }}</a> / <span class="mono">{{ t.id }}</span></p>
+<h1>{{ t.title }}</h1>
+
+<section class="grid2">
+  <div class="card">
+    <h3>Шаблон</h3>
+    <table class="tbl compact kv">
+      <tr><th>ID</th><td class="mono">{{ t.id }}</td></tr>
+      <tr><th>Глава</th><td>{{ t.chapter }}. {{ CHAPTERS[t.chapter] }}</td></tr>
+      <tr><th>Тема</th><td><a href="{{ url_for('templates_list', topics=t.topic) }}">{{ t.topic }}</a></td></tr>
+      <tr><th>Тип</th><td><span class="badge qt qt-{{ t.qtype }}">{{ QTYPES[t.qtype] }}</span></td></tr>
+      <tr><th>Источник</th><td>{{ SOURCES[t.source] }}</td></tr>
+      <tr><th>Сложность</th><td>{{ '★' * t.difficulty }}</td></tr>
+      {% set fmt = '{:,}' %}
+      <tr><th>Вариантов</th><td>
+        {% if complete %}
+          <a href="{{ url_for('variants_list', ids=t.id) }}">{{ fmt.format(vcount).replace(',', ' ') }}</a> – все есть в БД вариантов
+        {% else %}
+          {{ '' if m.space_exact else '≈' }}{{ fmt.format(m.space_size).replace(',', ' ') }}
+          {% if vcount %}(в БД: <a href="{{ url_for('variants_list', ids=t.id) }}">{{ fmt.format(vcount).replace(',', ' ') }}</a>){% endif %}
+        {% endif %}</td></tr>
+      {% if complete and vcount != m.space_size %}
+      <tr><th>Наборов параметров</th><td>{{ fmt.format(m.space_size).replace(',', ' ') }}
+        <div class="muted small">часть наборов дает одинаковые задания – повторы в БД не хранятся</div></td></tr>
+      {% endif %}
+    </table>
+    <div class="tpl-text">{{ t.text }}</div>
+  </div>
+  <div class="card">
+    <h3>Вариативная часть</h3>
+    {% if m.space %}
+      <table class="tbl compact">
+        <thead><tr><th>Параметр</th><th>Значений</th><th>Примеры значений</th></tr></thead>
+        {% for p in m.space %}
+          <tr><td class="mono">{{ p.name }}</td><td class="num-cell">{{ p.count }}</td>
+              <td class="mono small">{{ p['values'] | join(', ') }}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="muted small">Вариант задается набором значений параметров; построение детерминировано (одинаковые
+        параметры дают одинаковый вариант), варианты ответа перемешиваются.</p>
+    {% else %}
+      <p class="muted">Шаблон без вариативной части (вопрос или упражнение книги с эталонным ответом).</p>
+    {% endif %}
+    <div class="btn-row">
+      <a class="btn primary" href="{{ url_for('quick', ids=t.id, count=10) }}">Тест (10 вариантов)</a>
+      <a class="btn" href="{{ url_for('quick', ids=t.id, mode='all') }}">Все варианты (до {{ MAX_QUESTIONS }})</a>
+      <a class="btn" href="{{ url_for('template_detail', tid=t.id, n=5) }}">Другие примеры</a>
+    </div>
+  </div>
+</section>
+
+<h2>Примеры сгенерированных вариантов</h2>
+<div class="questions">
+  {% for v in samples %}{{ mc.question(v, reveal=true) }}{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script>initTest({standalone: true});</script>{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "macros.html" as mc with context %}
+{% block title %}БД вариантов – Тренажер VHDL{% endblock %}
+{% block content %}
+<h1>База данных вариантов заданий с ответами</h1>
+{% if missing %}
+  <div class="warn card">Файл <code>db/variants.db</code> не найден. Выполните <code>python build_db.py</code>.</div>
+{% else %}
+  {% include "_filters.html" %}
+  <div class="toolbar">
+    <span>Найдено вариантов: <b>{{ '{:,}'.format(total).replace(',', ' ') }}</b> · страница {{ page }} из {{ pages }}</span>
+    <form method="post" action="{{ url_for('generate') }}" class="inline">
+      <input type="hidden" name="mode" value="db"><input type="hidden" name="count" value="20">
+      {% for c in f.chapters %}<input type="hidden" name="chapters" value="{{ c }}">{% endfor %}
+      {% for x in f.topics %}<input type="hidden" name="topics" value="{{ x }}">{% endfor %}
+      {% for x in f.qtypes %}<input type="hidden" name="qtypes" value="{{ x }}">{% endfor %}
+      {% for x in f.sources %}<input type="hidden" name="sources" value="{{ x }}">{% endfor %}
+      {% for x in f.ids %}<input type="hidden" name="ids" value="{{ x }}">{% endfor %}
+      <button class="btn primary small">Тест из 20 случайных вариантов по фильтру</button>
+    </form>
+  </div>
+  {% macro pager() %}
+    <div class="pager">
+      {% set base = args | list %}
+      {% if page > 1 %}<a class="btn small" href="?{{ (base + [('page', page - 1)]) | urlencode }}">← назад</a>{% endif %}
+      <span>{{ page }} / {{ pages }}</span>
+      {% if page < pages %}<a class="btn small" href="?{{ (base + [('page', page + 1)]) | urlencode }}">вперед →</a>{% endif %}
+    </div>
+  {% endmacro %}
+  {{ pager() }}
+  <div class="questions">
+    {% for v in rows %}{{ mc.question(v) }}{% else %}<p class="muted">Ничего не найдено.</p>{% endfor %}
+  </div>
+  {{ pager() }}
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>initTest({standalone: true});</script>{% endblock %}

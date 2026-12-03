@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros.html" as mc with context %}
+{% block title %}Тест – Тренажер VHDL{% endblock %}
+{% block content %}
+<div class="test-layout">
+  <aside class="test-side">
+    <div class="card sticky">
+      <h3>Тест</h3>
+      <div class="muted small">Вопросов: {{ variants | length }}<br>
+        Режим: {{ {'live': 'генератор', 'all': 'все варианты', 'db': 'БД вариантов'}[test.settings.mode] }}<br>
+        Seed: <span class="mono">{{ test.settings.seed }}</span></div>
+      <div class="score" id="score">Отвечено: 0 / {{ variants | length }}</div>
+      <div class="qnav" id="qnav">
+        {% for v in variants %}<a href="#q{{ v.n }}" data-n="{{ v.n }}">{{ v.n }}</a>{% endfor %}
+      </div>
+      <div class="btn-col">
+        <button class="btn primary" id="check-all">Проверить все</button>
+        <button class="btn" id="reveal-all">Показать все ответы</button>
+        <button class="btn" id="reset-all">Сбросить ответы</button>
+        <a class="btn" href="{{ url_for('test_json', tid=tid) }}" download="test_{{ tid }}.json">Скачать JSON</a>
+        <a class="btn" href="{{ url_for('generate') }}">Новый тест</a>
+      </div>
+    </div>
+  </aside>
+  <div class="questions">
+    {% for v in variants %}{{ mc.question(v, reveal=reveal) }}{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>initTest();</script>{% endblock %}

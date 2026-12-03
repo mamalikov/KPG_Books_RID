@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros.html" as mc with context %}
+{% block title %}Вариант #{{ v.id }} – Тренажер VHDL{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('variants_list') }}">БД вариантов</a> / вариант #{{ v.id }}</p>
+<div class="questions">{{ mc.question(v) }}</div>
+<div class="card">
+  <h3>Сведения о варианте</h3>
+  <table class="tbl compact kv">
+    <tr><th>UID</th><td class="mono small">{{ v.uid }}</td></tr>
+    <tr><th>Шаблон</th><td><a href="{{ url_for('template_detail', tid=v.template_id) }}">{{ v.template_id }}</a>
+      {% if t %} – {{ t.title }}{% endif %}</td></tr>
+    <tr><th>Параметры</th><td class="mono small">{{ v.params | tojson_attr }}</td></tr>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}<script>initTest({standalone: true});</script>{% endblock %}

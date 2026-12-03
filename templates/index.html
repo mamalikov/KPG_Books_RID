@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Тренажер по VHDL</h1>
+  <p>Задания собраны из книги: контрольные вопросы, упражнения с эталонными решениями, а также авторские задания по
+    листингам и примерам. Каждый шаблон содержит неизменяемую формулировку и вариативную часть – генератор
+    подставляет значения и строит варианты ответа.</p>
+  <div class="stat-row">
+    <div class="stat"><b>{{ totals.templates }}</b><span>уникальных шаблонов</span></div>
+    <div class="stat"><b>{{ '{:,}'.format(totals.space).replace(',', ' ') }}</b><span>возможных вариантов</span></div>
+    <div class="stat"><b>{{ '{:,}'.format(totals.variants).replace(',', ' ') }}</b><span>вариантов в БД с ответами</span></div>
+    <div class="stat"><b>13</b><span>глав книги</span></div>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="{{ url_for('generate') }}">Сгенерировать тест</a>
+    <a class="btn" href="{{ url_for('quick', count=15) }}">Случайный тест из 15 вопросов</a>
+    <a class="btn" href="{{ url_for('templates_list') }}">Открыть БД шаблонов</a>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h3>Типы заданий</h3>
+    <table class="tbl compact">
+      {% for k, n in totals.by_type.items() %}
+        <tr><td><span class="badge qt qt-{{ k }}">{{ QTYPES[k] }}</span></td><td class="num-cell">{{ n }}</td>
+            <td><a href="{{ url_for('templates_list', qtypes=k) }}">шаблоны</a></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>Источники</h3>
+    <table class="tbl compact">
+      {% for k, n in totals.by_source.items() %}
+        <tr><td>{{ SOURCES[k] }}</td><td class="num-cell">{{ n }}</td>
+            <td><a href="{{ url_for('templates_list', sources=k) }}">шаблоны</a></td></tr>
+      {% endfor %}
+    </table>
+    {% if not has_vdb %}<p class="warn">База вариантов не построена – выполните <code>python build_db.py</code>.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>Главы</h3>
+  <table class="tbl">
+    <thead><tr><th>№</th><th>Глава</th><th>Шаблонов</th><th>Из книги</th><th>Возможных вариантов</th><th>В БД</th><th></th></tr></thead>
+    <tbody>
+    {% for s in stats %}
+      <tr>
+        <td>{{ s.chapter }}</td>
+        <td><a href="{{ url_for('templates_list', chapters=s.chapter) }}">{{ s.title }}</a>
+          <div class="q-badges">{% for q in s.types %}<span class="badge qt qt-{{ q }}">{{ QTYPES[q] }}</span>{% endfor %}</div></td>
+        <td class="num-cell">{{ s.templates }}</td>
+        <td class="num-cell">{{ s.book }}</td>
+        <td class="num-cell">{{ '{:,}'.format(s.space).replace(',', ' ') }}</td>
+        <td class="num-cell">{{ '{:,}'.format(s.variants).replace(',', ' ') }}</td>
+        <td class="nowrap"><a class="btn small" href="{{ url_for('quick', chapters=s.chapter, count=10) }}">Тест (10)</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Генератор заданий – Тренажер VHDL{% endblock %}
+{% block content %}
+<h1>Генератор заданий</h1>
+<p class="muted">Выберите главы, темы или конкретные шаблоны (условия объединяются через «И»; пустая группа – без
+  ограничения). Генератор подставит значения в вариативную часть шаблонов и сформирует тест.</p>
+{% if error %}<div class="warn card">{{ error }}</div>{% endif %}
+
+<form method="post" class="gen-form" id="gen-form">
+  <div class="card">
+    <h3>Источник заданий</h3>
+    <div class="radio-row">
+      <label><input type="radio" name="mode" value="live" checked> Генератор: случайные варианты по шаблонам</label>
+      <label><input type="radio" name="mode" value="all"> Генератор: все возможные варианты выбранных шаблонов (до {{ MAX_QUESTIONS }})</label>
+      <label><input type="radio" name="mode" value="db" {{ 'disabled' if not has_vdb }}> Из БД готовых вариантов</label>
+    </div>
+    <div class="row">
+      <label>Число вопросов <input type="number" name="count" value="{{ form.get('count', 15) }}" min="1" max="{{ MAX_QUESTIONS }}"></label>
+      <label>или по N вариантов на шаблон <input type="number" name="per_template" value="{{ form.get('per_template', '') }}" min="0" max="50" placeholder="0"></label>
+      <label>Макс. сложность
+        <select name="max_difficulty"><option value="">любая</option><option value="1">★</option><option value="2">★★</option><option value="3">★★★</option></select>
+      </label>
+      <label>Seed (необязательно) <input type="text" name="seed" value="{{ form.get('seed', '') }}" placeholder="случайный"></label>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Главы <button type="button" class="btn tiny" data-toggle-all="chapters">все/никакие</button></h3>
+      {% for ch, title in CHAPTERS.items() %}
+        <label class="check"><input type="checkbox" name="chapters" value="{{ ch }}"
+          {{ 'checked' if ch|string in form.getlist('chapters') }}> {{ ch }}. {{ title }}</label>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <h3>Типы заданий</h3>
+      {% for k, title in QTYPES.items() %}
+        <label class="check"><input type="checkbox" name="qtypes" value="{{ k }}"
+          {{ 'checked' if k in form.getlist('qtypes') }}> <span class="badge qt qt-{{ k }}">{{ title }}</span></label>
+      {% endfor %}
+      <h3>Источник шаблонов</h3>
+      {% for k, title in SOURCES.items() %}
+        <label class="check"><input type="checkbox" name="sources" value="{{ k }}"
+          {{ 'checked' if k in form.getlist('sources') }}> {{ title }}</label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Темы</h3>
+    <div class="topic-groups">
+      {% for ch, names in topics.items() %}
+        <div class="topic-group" data-chapter="{{ ch }}">
+          <div class="tg-title">Глава {{ ch }}</div>
+          {% for name in names %}
+            <label class="check"><input type="checkbox" name="topics" value="{{ name }}"
+              {{ 'checked' if name in form.getlist('topics') }}> {{ name }}</label>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Конкретные шаблоны <span class="muted small" id="tpl-selected"></span></h3>
+    <input type="search" id="tpl-search" placeholder="Поиск шаблона по названию или ID">
+    <div class="tpl-pick">
+      {% for ch, items in templates.items() %}
+        <div class="tpl-group" data-chapter="{{ ch }}">
+          <div class="tg-title">Глава {{ ch }}. {{ CHAPTERS[ch] }}</div>
+          {% for t in items %}
+            <label class="check tpl-item" data-search="{{ (t.id ~ ' ' ~ t.title ~ ' ' ~ t.topic) | lower }}">
+              <input type="checkbox" name="ids" value="{{ t.id }}" {{ 'checked' if t.id in form.getlist('ids') }}>
+              <span class="mono small">{{ t.id }}</span> {{ t.title }}
+              <span class="badge qt qt-{{ t.qtype }}">{{ QTYPES[t.qtype] }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="sticky-submit">
+    <button class="btn primary big" type="submit">Сгенерировать тест</button>
+    <button class="btn" type="reset">Очистить</button>
+  </div>
+</form>
+{% endblock %}

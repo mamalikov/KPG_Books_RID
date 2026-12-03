@@ -1,0 +1,77 @@
+{% macro badges(v) -%}
+  <span class="badge ch">Гл. {{ v.chapter }}</span>
+  <span class="badge topic">{{ v.topic }}</span>
+  <span class="badge qt qt-{{ v.qtype }}">{{ QTYPES[v.qtype] }}</span>
+  <span class="badge diff" title="Сложность">{{ '★' * (v.difficulty or 1) }}{{ '☆' * (3 - (v.difficulty or 1)) }}</span>
+{%- endmacro %}
+
+{% macro question(v, reveal=false, compact=false) -%}
+<article class="q card qtype-{{ v.qtype }}" id="q{{ v.n }}" data-n="{{ v.n }}" data-qtype="{{ v.qtype }}"
+         data-correct='{{ v.correct | tojson_attr }}' data-accept='{{ v.accept | tojson_attr }}'>
+  <div class="q-head">
+    <span class="num">{{ v.n }}</span>
+    <div class="q-meta">
+      <div class="q-title">{{ v.title }}</div>
+      <div class="q-badges">{{ badges(v) }}
+        <a class="badge link" href="{{ url_for('template_detail', tid=v.template_id) }}" title="Шаблон">{{ v.template_id }}</a>
+        {% if v.id %}<a class="badge link" href="{{ url_for('variant_detail', vid=v.id) }}">вариант #{{ v.id }}</a>{% endif %}
+      </div>
+    </div>
+    <span class="q-status"></span>
+  </div>
+
+  <div class="q-text">{{ v.question | inline_code }}</div>
+
+  {% for f in v.figures %}
+    <figure class="fig"><img src="{{ url_for('static', filename=f) }}" alt="рисунок к заданию" loading="lazy"></figure>
+  {% endfor %}
+
+  {% if v.code %}<pre class="code vhdl">{{ v.code }}</pre>{% endif %}
+
+  {% if v.qtype in CHOICE_TYPES %}
+    <div class="options {{ 'opts-code' if v.options_code }}">
+      {% for o in v.options %}
+        <label class="opt" data-i="{{ loop.index0 }}">
+          <input type="{{ 'checkbox' if v.qtype == 'multi' else 'radio' }}" name="q{{ v.n }}" value="{{ loop.index0 }}">
+          <span class="opt-letter">{{ 'АБВГДЕЖЗ'[loop.index0] }}</span>
+          <span class="opt-text {{ 'mono' if v.options_code }}">{{ o if v.options_code else o | inline_code }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% if v.qtype == 'multi' %}<div class="hint">Выберите все правильные ответы.</div>{% endif %}
+  {% elif v.qtype == 'short' %}
+    <input class="short-input" type="text" placeholder="Введите ответ" autocomplete="off">
+  {% else %}
+    <textarea class="user-answer {{ 'mono' if v.qtype == 'code' }}" rows="{{ 10 if v.qtype == 'code' else 4 }}"
+              placeholder="{{ 'Напишите код VHDL' if v.qtype == 'code' else 'Ваш ответ' }}"></textarea>
+  {% endif %}
+
+  <div class="q-actions">
+    {% if v.qtype in CHOICE_TYPES or v.qtype == 'short' %}
+      <button class="btn small primary" data-act="check">Проверить</button>
+    {% endif %}
+    <button class="btn small" data-act="reveal">{{ 'Показать эталон' if v.qtype in ('open', 'code') else 'Показать ответ' }}</button>
+    <button class="btn small hidden" data-act="retry" title="Сбросить ответ и ответить еще раз">↺ Ответить заново</button>
+  </div>
+
+  <div class="answer-block {{ '' if reveal else 'hidden' }}">
+    <div class="answer-label">Правильный ответ</div>
+    {% if v.qtype in ('open', 'code') %}
+      {% if v.qtype == 'code' %}<pre class="code vhdl">{{ v.answer }}</pre>{% else %}<div class="answer-text">{{ v.answer }}</div>{% endif %}
+    {% else %}
+      <div class="answer-text {{ 'mono' if v.options_code or v.qtype == 'short' }}">{{ v.answer if v.options_code or v.qtype == 'short' else v.answer | inline_code }}</div>
+    {% endif %}
+    {% for f in v.answer_figures %}
+      <figure class="fig"><img src="{{ url_for('static', filename=f) }}" alt="эталонный рисунок" loading="lazy"></figure>
+    {% endfor %}
+    {% if v.explanation %}<div class="explanation">{{ v.explanation | inline_code }}</div>{% endif %}
+    {% if v.qtype in ('open', 'code') %}
+      <div class="self-grade">
+        <span>Самооценка:</span>
+        <button class="btn small ok" data-act="self-ok">Ответ верный</button>
+        <button class="btn small bad" data-act="self-bad">Ответ неверный</button>
+      </div>
+    {% endif %}
+  </div>
+</article>
+{%- endmacro %}
